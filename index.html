@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>taylorhuang52 — Wafer / Strip Test Tools</title>
+<meta name="description" content="taylorhuang52 的晶圓與 Strip Test 分析工具入口：WAT / CP 良率、Wafer Heatmap、Strip Test、SPC 與 ATE 分析。">
+<style>
+  :root{
+    --bg:#0b1220; --panel:#111a2e; --panel2:#16223c; --text:#e8eefc; --muted:#9fb0d0;
+    --accent:#38bdf8; --accent2:#818cf8; --border:#24365e; --chip:#1b2a4a;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f4f7fc; --panel:#ffffff; --panel2:#eef3fb; --text:#14213d; --muted:#5b6b8c;
+      --accent:#0284c7; --accent2:#6366f1; --border:#d6e0f0; --chip:#e8eff9; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.6}
+  header{padding:56px 20px 28px;text-align:center;
+    background:radial-gradient(720px 320px at 50% -60px,rgba(56,189,248,.28),transparent 70%)}
+  .wafer{width:92px;height:92px;margin:0 auto 18px;border-radius:50%;position:relative;
+    background:
+      repeating-linear-gradient(0deg,transparent 0 10px,rgba(56,189,248,.35) 10px 11px),
+      repeating-linear-gradient(90deg,transparent 0 10px,rgba(129,140,248,.35) 10px 11px),
+      linear-gradient(145deg,var(--panel2),var(--panel));
+    border:2px solid var(--accent);box-shadow:0 10px 34px rgba(56,189,248,.25)}
+  .wafer::after{content:"";position:absolute;left:50%;bottom:-2px;width:26px;height:7px;transform:translateX(-50%);
+    background:var(--bg);border-top:2px solid var(--accent)}
+  h1{margin:0;font-size:clamp(28px,5vw,42px);letter-spacing:.02em}
+  h1 .at{color:var(--accent)}
+  .subtitle{margin:10px auto 0;max-width:680px;color:var(--muted)}
+  .stats{margin-top:16px;color:var(--muted);font-size:14px}
+  .stats b{color:var(--text)}
+  main{max-width:1120px;margin:0 auto;padding:10px 20px 64px}
+  .controls{position:sticky;top:0;z-index:5;padding:14px 0;background:var(--bg)}
+  #search{width:100%;padding:13px 16px;font-size:16px;border-radius:12px;border:1px solid var(--border);
+    background:var(--panel);color:var(--text);outline:none}
+  #search:focus{border-color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{border:1px solid var(--border);background:var(--chip);color:var(--text);border-radius:999px;
+    padding:6px 14px;font-size:14px;cursor:pointer}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  section{margin-top:34px}
+  h2{font-size:21px;margin:0 0 4px}
+  .section-note{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;
+    display:flex;flex-direction:column;gap:8px;transition:transform .15s,border-color .15s}
+  .card:hover{transform:translateY(-2px);border-color:var(--accent)}
+  .card h3{margin:0;font-size:16.5px;word-break:break-word}
+  .card p{margin:0;color:var(--muted);font-size:14px;flex:1}
+  .meta{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+  .lang{border:1px solid var(--border);border-radius:999px;padding:1px 9px;background:var(--panel2)}
+  .links{display:flex;gap:10px;margin-top:4px}
+  .links a{text-decoration:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:10px}
+  .open{background:var(--accent);color:#fff}
+  .repo{border:1px solid var(--border);color:var(--text)}
+  .empty{display:none;text-align:center;color:var(--muted);padding:48px 0}
+  footer{text-align:center;color:var(--muted);font-size:13.5px;padding:28px 20px 44px;border-top:1px solid var(--border)}
+  footer a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="wafer" aria-hidden="true"></div>
+  <h1><span class="at">@</span>taylorhuang52</h1>
+  <p class="subtitle">晶圓與 Strip Test 分析工具集 — WAT / CP 良率校正、Wafer Heatmap、Strip Test、SPC 與 ATE 資料分析。</p>
+  <p class="stats">共 <b id="total"></b> 個專案 · 點「開啟工具」前往各專案的 GitHub Pages</p>
+</header>
+
+<main>
+  <div class="controls">
+    <input id="search" type="search" placeholder="搜尋工具名稱或關鍵字，例如：heatmap、yield、SPC…" aria-label="搜尋工具">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div id="sections"></div>
+  <p class="empty" id="empty">找不到符合的工具，換個關鍵字試試。</p>
+</main>
+
+<footer>
+  <a href="https://github.com/taylorhuang52" target="_blank" rel="noopener">GitHub @taylorhuang52</a>
+  · 以 GitHub Pages 發布
+</footer>
+
+<script>
+const OWNER = "taylorhuang52";
+const CATEGORIES = [
+  { id:"watcp", title:"WAT / CP 良率與報表", note:"WAT 與 CP 測試的良率校正、比較與報表工具",
+    repos:[
+      ["WAT_CP_Suite","HTML","WAT / CP 分析工具套件"],
+      ["LLD_WAT_CP_Yield_Correction","HTML","LLD 產品 WAT / CP 良率校正"],
+      ["ULLD_WAT_CP_Yield_Correction","HTML","ULLD 產品 WAT / CP 良率校正"],
+      ["cp-yield-report","HTML","CP 良率報表"],
+      ["DIR0_9_comparison_report","HTML","DIR0 / DIR9 比較報表"],
+      ["WAT_CP_Yield_Gap_Analysis","HTML","WAT / CP 良率差距分析"],
+      ["cp_Initial_final_yield_gap_analysis","HTML","CP 初測與複測良率差距分析"],
+      ["ULLD_yield_analysis","HTML","ULLD 良率分析"],
+    ]},
+  { id:"wafer", title:"Wafer / Strip Heatmap 與 Mapping", note:"晶圓圖、Strip Test 熱圖、標註與失效模式分析",
+    repos:[
+      ["wafer-heatmap-prod","HTML","Wafer Heatmap 正式版"],
+      ["wafer-heatmap-test","HTML","Wafer Heatmap 測試版"],
+      ["wafer_annotator","HTML","Wafer 標註工具"],
+      ["StripHeatmapGeneratorBlazor","C#","Strip Heatmap 產生器（Blazor）"],
+      ["StripTestWeb","C#","Strip Test Web 工具（Blazor）"],
+      ["strip-test-suite","HTML","Strip Test 工具套件"],
+      ["StripTest_FailPattern_Clustering","HTML","Strip Test 失效模式分群分析"],
+      ["strip_yield_analyzer","HTML","Strip 良率分析"],
+      ["AOI-CP_mapping","HTML","AOI 與 CP Mapping 對照"],
+      ["ProberMAP","HTML","Prober Mapping 工具"],
+      ["WaferHeatmapGeneratorBlazor","HTML","Wafer Heatmap 產生器（Blazor）"],
+      ["WaferHeatmapGenerator","C#","Strip Test Heatmap 產生器"],
+      ["StripHeatmapGenerator","—","Strip Heatmap 產生器"],
+      ["StripTestWeb_Blazor","C#","Strip Test Web 工具（Blazor 版）"],
+      ["WaferHeatmap","C#","Wafer Heatmap（Windows 版）"],
+      ["71V_wafer_map","HTML","71V Wafer Map"],
+    ]},
+  { id:"analysis", title:"製程與測試分析", note:"SPC、ATE、校正與異常分析報告",
+    repos:[
+      ["BGBM_SPC","HTML","BGBM SPC 管制分析"],
+      ["ATE_Analyzer_DPAT","HTML","ATE DPAT 分析工具"],
+      ["pad_peeling_analysis","HTML","Pad Peeling 分析"],
+      ["VZ_analyzer.html","HTML","VZ 分析工具"],
+      ["8sites_comparison","HTML","8 Sites 比較分析"],
+      ["3380P_calibration","HTML","3380P 校正工具"],
+      ["UA-1_forensic_report","HTML","UA-1 鑑識分析報告"],
+      ["etching_machine_signal_analysis","HTML","蝕刻機台訊號分析"],
+      ["VF_Fail_Correlation","HTML","VF 失效相關性分析"],
+      ["QQ_Plot","C#","QQ Plot 統計圖工具"],
+      ["Monitor_Dashboard","HTML","監控儀表板"],
+      ["AI_modeling_comparison","—","AI 建模比較"],
+      ["Y2026_Q2_MFG","HTML","2026 Q2 製造相關分析"],
+    ]},
+  { id:"utilities", title:"程式產生與日常工具", note:"測試程式產生、每日報表檢查與實用小工具",
+    repos:[
+      ["CP_Test_Program_Generator","HTML","CP 測試程式產生器"],
+      ["CP_DailyReport_Checktool","HTML","CP 每日報表檢查工具"],
+      ["100V_utilities","HTML","100V 相關實用工具"],
+      ["DL_utilities","HTML","DL 實用工具"],
+      ["Diode_shift_handover","HTML","Diode 交接班工具"],
+      ["CsvDeduplicatorBlazor","C","CSV 去重工具（Blazor）"],
+      ["list_subfolders","HTML","子資料夾清單工具"],
+      ["css-workbench","HTML","CSS 工作台"],
+      ["reminder-pwa","HTML","提醒事項 PWA"],
+    ]},
+  { id:"other", title:"其他專案", note:"生活與其他主題的小專案",
+    repos:[
+      ["crypto_pie.html","HTML","加密貨幣圓餅圖"],
+      ["googledrive_mp3","HTML","Google Drive MP3 工具"],
+      ["sisters-vote","HTML","投票小工具"],
+      ["2family3generation","HTML","家庭主題專案"],
+      ["typhoon_checkin","HTML","颱風簽到工具"],
+      ["yuanze_food_map","HTML","美食地圖"],
+      ["german-rail-explorer","HTML","德國鐵路探索"],
+      ["Taipei_Berlin_Time","HTML","台北 / 柏林時間對照"],
+      ["MVP_vote","HTML","MVP 投票工具"],
+    ]},
+];
+
+const sectionsEl = document.getElementById("sections");
+const chipsEl = document.getElementById("chips");
+const searchEl = document.getElementById("search");
+let activeCat = "all";
+let total = 0;
+
+function card([name, lang, desc]){
+  total++;
+  const page = `https://${OWNER}.github.io/${encodeURIComponent(name)}/`;
+  const repo = `https://github.com/${OWNER}/${encodeURIComponent(name)}`;
+  const el = document.createElement("article");
+  el.className = "card";
+  el.dataset.search = `${name} ${desc} ${lang}`.toLowerCase();
+  el.innerHTML = `
+    <h3></h3><p></p>
+    <div class="meta"><span class="lang"></span></div>
+    <div class="links">
+      <a class="open" target="_blank" rel="noopener">開啟工具 ↗</a>
+      <a class="repo" target="_blank" rel="noopener">GitHub</a>
+    </div>`;
+  el.querySelector("h3").textContent = name;
+  el.querySelector("p").textContent = desc;
+  el.querySelector(".lang").textContent = lang;
+  el.querySelector(".open").href = page;
+  el.querySelector(".repo").href = repo;
+  return el;
+}
+
+for (const cat of CATEGORIES){
+  const sec = document.createElement("section");
+  sec.dataset.cat = cat.id;
+  sec.innerHTML = `<h2></h2><p class="section-note"></p><div class="grid"></div>`;
+  sec.querySelector("h2").textContent = cat.title;
+  sec.querySelector(".section-note").textContent = cat.note;
+  const grid = sec.querySelector(".grid");
+  cat.repos.forEach(r => grid.appendChild(card(r)));
+  sectionsEl.appendChild(sec);
+}
+document.getElementById("total").textContent = total;
+
+const chipDefs = [{id:"all",title:"全部"}, ...CATEGORIES];
+for (const c of chipDefs){
+  const b = document.createElement("button");
+  b.className = "chip" + (c.id === "all" ? " active" : "");
+  b.textContent = c.title;
+  b.onclick = () => {
+    activeCat = c.id;
+    chipsEl.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === b));
+    applyFilter();
+  };
+  chipsEl.appendChild(b);
+}
+
+function applyFilter(){
+  const q = searchEl.value.trim().toLowerCase();
+  let visible = 0;
+  document.querySelectorAll("section").forEach(sec => {
+    let secVisible = 0;
+    sec.querySelectorAll(".card").forEach(cardEl => {
+      const show = (activeCat === "all" || sec.dataset.cat === activeCat) &&
+                   (!q || cardEl.dataset.search.includes(q));
+      cardEl.style.display = show ? "" : "none";
+      if (show){ secVisible++; visible++; }
+    });
+    sec.style.display = secVisible ? "" : "none";
+  });
+  document.getElementById("empty").style.display = visible ? "none" : "block";
+}
+searchEl.addEventListener("input", applyFilter);
+</script>
+</body>
+</html>
