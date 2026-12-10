@@ -160,6 +160,7 @@ const searchEl = document.getElementById("search");
 let activeCat = "all";
 let total = 0;
 
+const CATALOG = new Set(["cp-yield-report","strip-test-suite","8sites_comparison","css-workbench","crypto_pie.html","googledrive_mp3","Taipei_Berlin_Time"]);
 function card([name, lang, desc]){
   total++;
   const page = `https://${OWNER}.github.io/${encodeURIComponent(name)}/`;
@@ -172,12 +173,18 @@ function card([name, lang, desc]){
     <div class="meta"><span class="lang"></span></div>
     <div class="links">
       <a class="open" target="_blank" rel="noopener">開啟工具 ↗</a>
+      <a class="catalog" target="_blank" rel="noopener" style="display:none;border:1px solid var(--border);color:var(--text)">全部頁面</a>
       <a class="repo" target="_blank" rel="noopener">GitHub</a>
     </div>`;
   el.querySelector("h3").textContent = name;
   el.querySelector("p").textContent = desc;
   el.querySelector(".lang").textContent = lang;
   el.querySelector(".open").href = page;
+  if (CATALOG.has(name)){
+    const c = el.querySelector(".catalog");
+    c.href = page + "catalog.html";
+    c.style.display = "";
+  }
   el.querySelector(".repo").href = repo;
   return el;
 }
