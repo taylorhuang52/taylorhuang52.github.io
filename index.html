@@ -59,9 +59,56 @@
   .empty{display:none;text-align:center;color:var(--muted);padding:48px 0}
   footer{text-align:center;color:var(--muted);font-size:13.5px;padding:28px 20px 44px;border-top:1px solid var(--border)}
   footer a{color:var(--accent);text-decoration:none}
+
+  #password-gate{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px}
+  #password-gate .box{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:36px 32px;max-width:380px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+  #password-gate h2{margin:0 0 8px;font-size:24px}
+  #password-gate p{margin:0 0 20px;color:var(--muted);font-size:14px}
+  #password-gate input{width:100%;padding:13px 16px;font-size:16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none;text-align:center}
+  #password-gate input:focus{border-color:var(--accent)}
+  #password-gate button{width:100%;margin-top:12px;padding:13px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer}
+  #password-gate .error{color:#f87171;font-size:14px;min-height:22px;margin:10px 0 0}
+  body.locked header,body.locked main,body.locked footer{visibility:hidden}
 </style>
 </head>
 <body>
+<div id="password-gate" role="dialog" aria-label="入口密碼">
+  <div class="box">
+    <div class="wafer" aria-hidden="true"></div>
+    <h2>@taylorhuang52</h2>
+    <p>請輸入入口密碼</p>
+    <input id="gate-password" type="password" placeholder="密碼" autocomplete="current-password" autofocus>
+    <button id="gate-submit" type="button">進入</button>
+    <p class="error" id="gate-error"></p>
+  </div>
+</div>
+<script>
+(function(){
+  const HASH="68e787cb811a40688b40576fe8f0ae1b870eb5c2cc4af866cfe51c11978bed0f";
+  const gate=document.getElementById("password-gate");
+  if(sessionStorage.getItem("entrance-unlocked")==="1"){gate.remove();return;}
+  document.body.classList.add("locked");
+  const input=document.getElementById("gate-password");
+  const error=document.getElementById("gate-error");
+  async function tryUnlock(){
+    const data=new TextEncoder().encode("taylorhuang52-entrance:"+input.value);
+    const digest=await crypto.subtle.digest("SHA-256",data);
+    const hex=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    if(hex===HASH){
+      sessionStorage.setItem("entrance-unlocked","1");
+      document.body.classList.remove("locked");
+      gate.remove();
+    }else{
+      error.textContent="密碼不正確，請再試一次";
+      input.select();
+    }
+  }
+  document.getElementById("gate-submit").addEventListener("click",tryUnlock);
+  input.addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock();});
+  input.focus();
+})();
+</script>
+
 <header>
   <div class="wafer" aria-hidden="true"></div>
   <h1><span class="at">@</span>taylorhuang52</h1>
