@@ -82,32 +82,6 @@
     <p class="error" id="gate-error"></p>
   </div>
 </div>
-<script>
-(function(){
-  const HASH="68e787cb811a40688b40576fe8f0ae1b870eb5c2cc4af866cfe51c11978bed0f";
-  const gate=document.getElementById("password-gate");
-  if(sessionStorage.getItem("entrance-unlocked")==="1"){gate.remove();return;}
-  document.body.classList.add("locked");
-  const input=document.getElementById("gate-password");
-  const error=document.getElementById("gate-error");
-  async function tryUnlock(){
-    const data=new TextEncoder().encode("taylorhuang52-entrance:"+input.value);
-    const digest=await crypto.subtle.digest("SHA-256",data);
-    const hex=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
-    if(hex===HASH){
-      sessionStorage.setItem("entrance-unlocked","1");
-      document.body.classList.remove("locked");
-      gate.remove();
-    }else{
-      error.textContent="密碼不正確，請再試一次";
-      input.select();
-    }
-  }
-  document.getElementById("gate-submit").addEventListener("click",tryUnlock);
-  input.addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock();});
-  input.focus();
-})();
-</script>
 
 <header>
   <div class="wafer" aria-hidden="true"></div>
@@ -132,82 +106,17 @@
 
 <script>
 const OWNER = "taylorhuang52";
-const CATEGORIES = [
-  { id:"watcp", title:"WAT / CP 良率與報表", note:"WAT 與 CP 測試的良率校正、比較與報表工具",
-    repos:[
-      ["WAT_CP_Suite","HTML","WAT / CP 分析工具套件"],
-      ["LLD_WAT_CP_Yield_Correction","HTML","LLD 產品 WAT / CP 良率校正"],
-      ["ULLD_WAT_CP_Yield_Correction","HTML","ULLD 產品 WAT / CP 良率校正"],
-      ["cp-yield-report","HTML","CP 良率報表"],
-      ["DIR0_9_comparison_report","HTML","DIR0 / DIR9 比較報表"],
-      ["WAT_CP_Yield_Gap_Analysis","HTML","WAT / CP 良率差距分析"],
-      ["cp_Initial_final_yield_gap_analysis","HTML","CP 初測與複測良率差距分析"],
-      ["ULLD_yield_analysis","HTML","ULLD 良率分析"],
-    ]},
-  { id:"wafer", title:"Wafer / Strip Heatmap 與 Mapping", note:"晶圓圖、Strip Test 熱圖、標註與失效模式分析",
-    repos:[
-      ["wafer-heatmap-prod","HTML","Wafer Heatmap 正式版"],
-      ["wafer-heatmap-test","HTML","Wafer Heatmap 測試版"],
-      ["wafer_annotator","HTML","Wafer 標註工具"],
-      ["StripHeatmapGeneratorBlazor","C#","Strip Heatmap 產生器（Blazor）"],
-      ["StripTestWeb","C#","Strip Test Web 工具（Blazor）"],
-      ["strip-test-suite","HTML","Strip Test 工具套件"],
-      ["StripTest_FailPattern_Clustering","HTML","Strip Test 失效模式分群分析"],
-      ["strip_yield_analyzer","HTML","Strip 良率分析"],
-      ["AOI-CP_mapping","HTML","AOI 與 CP Mapping 對照"],
-      ["ProberMAP","HTML","Prober Mapping 工具"],
-      ["WaferHeatmapGeneratorBlazor","HTML","Wafer Heatmap 產生器（Blazor）"],
-      ["StripTestWeb_Blazor","C#","Strip Test Web 工具（Blazor 版）"],
-      ["71V_wafer_map","HTML","71V Wafer Map"],
-    ]},
-  { id:"analysis", title:"製程與測試分析", note:"SPC、ATE、校正與異常分析報告",
-    repos:[
-      ["BGBM_SPC","HTML","BGBM SPC 管制分析"],
-      ["ATE_Analyzer_DPAT","HTML","ATE DPAT 分析工具"],
-      ["pad_peeling_analysis","HTML","Pad Peeling 分析"],
-      ["VZ_analyzer.html","HTML","VZ 分析工具"],
-      ["8sites_comparison","HTML","8 Sites 比較分析"],
-      ["3380P_calibration","HTML","3380P 校正工具"],
-      ["UA-1_forensic_report","HTML","UA-1 鑑識分析報告"],
-      ["etching_machine_signal_analysis","HTML","蝕刻機台訊號分析"],
-      ["VF_Fail_Correlation","HTML","VF 失效相關性分析"],
-      ["Monitor_Dashboard","HTML","監控儀表板"],
-      ["AI_modeling_comparison","—","AI 建模比較"],
-      ["Y2026_Q2_MFG","HTML","2026 Q2 製造相關分析"],
-    ]},
-  { id:"utilities", title:"程式產生與日常工具", note:"測試程式產生、每日報表檢查與實用小工具",
-    repos:[
-      ["CP_Test_Program_Generator","HTML","CP 測試程式產生器"],
-      ["CP_DailyReport_Checktool","HTML","CP 每日報表檢查工具"],
-      ["100V_utilities","HTML","100V 相關實用工具"],
-      ["DL_utilities","HTML","DL 實用工具"],
-      ["Diode_shift_handover","HTML","Diode 交接班工具"],
-      ["CsvDeduplicatorBlazor","C","CSV 去重工具（Blazor）"],
-      ["list_subfolders","HTML","子資料夾清單工具"],
-      ["css-workbench","HTML","CSS 工作台"],
-      ["reminder-pwa","HTML","提醒事項 PWA"],
-    ]},
-  { id:"other", title:"其他專案", note:"生活與其他主題的小專案",
-    repos:[
-      ["crypto_pie.html","HTML","加密貨幣圓餅圖"],
-      ["googledrive_mp3","HTML","Google Drive MP3 工具"],
-      ["sisters-vote","HTML","投票小工具"],
-      ["2family3generation","HTML","家庭主題專案"],
-      ["typhoon_checkin","HTML","颱風簽到工具"],
-      ["yuanze_food_map","HTML","美食地圖"],
-      ["german-rail-explorer","HTML","德國鐵路探索"],
-      ["Taipei_Berlin_Time","HTML","台北 / 柏林時間對照"],
-      ["MVP_vote","HTML","MVP 投票工具"],
-    ]},
-];
+const ENCRYPTED = {"salt":"Tgt/To/9JsmhQ4A67reOew==","iv":"KZfEe9OpRzExGOGQ","iterations":210000,"data":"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"};
 
+function initEntrance(data){
+const CATEGORIES = data.categories;
 const sectionsEl = document.getElementById("sections");
 const chipsEl = document.getElementById("chips");
 const searchEl = document.getElementById("search");
 let activeCat = "all";
 let total = 0;
 
-const CATALOG = new Set(["cp-yield-report","strip-test-suite","8sites_comparison","css-workbench","crypto_pie.html","googledrive_mp3","Taipei_Berlin_Time"]);
+const CATALOG = new Set(data.catalog);
 function card([name, lang, desc]){
   total++;
   const page = `https://${OWNER}.github.io/${encodeURIComponent(name)}/`;
@@ -277,6 +186,40 @@ function applyFilter(){
   document.getElementById("empty").style.display = visible ? "none" : "block";
 }
 searchEl.addEventListener("input", applyFilter);
+
+}
+(function(){
+  const gate = document.getElementById("password-gate");
+  const cached = sessionStorage.getItem("entrance-data");
+  if (cached){
+    try { initEntrance(JSON.parse(cached)); gate.remove(); return; } catch(e){}
+  }
+  document.body.classList.add("locked");
+  const input = document.getElementById("gate-password");
+  const error = document.getElementById("gate-error");
+  const b64 = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
+  async function tryUnlock(){
+    error.textContent = "";
+    try {
+      const keyMaterial = await crypto.subtle.importKey("raw", new TextEncoder().encode(input.value), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey(
+        {name:"PBKDF2", salt:b64(ENCRYPTED.salt), iterations:ENCRYPTED.iterations, hash:"SHA-256"},
+        keyMaterial, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+      const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(ENCRYPTED.iv)}, key, b64(ENCRYPTED.data));
+      const text = new TextDecoder().decode(plain);
+      sessionStorage.setItem("entrance-data", text);
+      initEntrance(JSON.parse(text));
+      document.body.classList.remove("locked");
+      gate.remove();
+    } catch(e) {
+      error.textContent = "密碼不正確，請再試一次";
+      input.select();
+    }
+  }
+  document.getElementById("gate-submit").addEventListener("click", tryUnlock);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+  input.focus();
+})();
 </script>
 </body>
 </html>
