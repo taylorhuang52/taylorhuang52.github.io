@@ -21,6 +21,7 @@ FN=re.compile(r'([A-Za-z\u4e00-\u9fff][A-Za-z0-9_\-\u4e00-\u9fff]{2,60}?)((?:[_\
 OUT=re.compile(r'(writeFile|saveAs|download|filename|fileName|\.name\s*=|Content-Disposition|匯出|下載|輸出|export)',re.I)
 STOP={'accept','file','data','test','sheet','worksheet','microsoft_excel_worksheet','input','output','example','raw','date','merged'}
 KW=re.compile(r'\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b|\b[A-Z][a-z]+(?:[A-Z][a-z0-9]+)+\b')
+FILEIN=re.compile(r'type\s*=\s*["\']?file',re.I)
 compact=lambda s:re.sub(r'[^a-z0-9\u4e00-\u9fff]+','',s.lower())
 def stems(t):
     c=collections.Counter()
@@ -43,9 +44,11 @@ def crawl(n):
     for f,t in pages.items():
         if not t:continue
         c=stems(t);tot.update(c)
-        if f!='index.html':pl.append({'f':f,'t':title(t),'in':sorted({s for (s,k),v in c.items() if k=='i'})[:10]})
+        if f!='index.html':pl.append({'f':f,'t':title(t),'x':1 if FILEIN.search(t) else 0,'in':sorted({s for (s,k),v in c.items() if k=='i'})[:10]})
     ins=[s for (s,k),v in sorted(tot.items(),key=lambda x:-x[1]) if k=='i'][:25]
-    return {'name':n,'in':ins,'pages':pl[:40],'_txt':'\n'.join(t.lower() for t in pages.values())}
+    np_=len(pl);nt=sum(p['x'] for p in pl)
+    if not pl and FILEIN.search(idx):nt=1
+    return {'name':n,'in':ins,'np':np_,'nt':nt,'pages':pl[:40],'_txt':'\n'.join(t.lower() for t in pages.values())}
 if __name__=='__main__':
     names=repo_names()
     with cf.ThreadPoolExecutor(8) as ex:res=[r for r in ex.map(crawl,names) if r]
