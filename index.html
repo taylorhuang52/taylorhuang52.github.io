@@ -79,7 +79,7 @@
   .mt-sum{margin:14px 0 10px;color:var(--muted);font-size:14px}
   .mt-hit{display:flex;flex-wrap:wrap;gap:6px}
   .mt-hit span{font-size:12px;padding:1px 9px;border-radius:999px;background:var(--chip);border:1px solid var(--border)}
-  .badge{font-size:12.5px;font-weight:700;color:#fff;background:var(--accent2);border-radius:999px;padding:1px 10px}
+  .badge.fb{background:#16a34a}.badge{font-size:12.5px;font-weight:700;color:#fff;background:var(--accent2);border-radius:999px;padding:1px 10px}
   .mt-bar{height:5px;border-radius:9px;background:var(--panel2);overflow:hidden}.mt-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
   .mt-x{float:right}
 </style>
@@ -135,6 +135,15 @@ function matchText(info,cols,tokens){
     if(ok){hit.push(c.name);mw+=c.w}});
   const head=info.head.toLowerCase();let bonus=0;tokens.forEach(t=>{if(head.includes(t))bonus+=1.5});
   return{hit,score:mw+Math.min(bonus,3)}}
+const stemOf=f=>f.replace(/\.[A-Za-z0-9]+$/,"").replace(/([_\- ]?(\d{6,14}|yyyymmdd|\*))+$/i,"");
+function fileMatch(e,file){
+  const us=normK(stemOf(file));if(!e||us.length<6)return{score:0};
+  let best=0,stem="",kind="";
+  (e.in||[]).forEach(s=>{const k=normK(s);if(k.length<6)return;
+    const sc=k===us?10:((k.includes(us)||us.includes(k))&&Math.min(k.length,us.length)>=8?5:0);if(sc>best){best=sc;stem=s;kind=sc===10?"exact":"similar"}});
+  if(!best&&e.mentions){for(const[k,n]of Object.entries(e.mentions))if(normK(k)===us){best=n>=10?3.5:2.5;stem=k;kind="mention";break}}
+  const pages=(e.pages||[]).filter(p=>p.in.some(s=>{const k=normK(s);return k===us||(Math.min(k.length,us.length)>=8&&(k.includes(us)||us.includes(k)))})).slice(0,3);
+  return{score:best,stem,kind,pages}}
 function initMatcher(data, card){
   const OWN=OWNER;
   const repos=[...new Map(data.categories.flatMap(c=>c.repos).map(r=>[r[0],r])).values()];
@@ -146,7 +155,8 @@ function initMatcher(data, card){
   host.parentNode.insertBefore(box,host);
   const st=document.getElementById("mt-status"),out=document.getElementById("mt-out"),tabs=document.getElementById("mt-tabs");
   const loadJS=(u,g)=>new Promise((ok,no)=>{if(window[g])return ok();const x=document.createElement("script");x.src=u;x.onload=ok;x.onerror=()=>no(new Error("無法載入 "+g));document.head.appendChild(x)});
-  let sets=[],cur=0,idx=null;
+  let sets=[],cur=0,idx=null,tool=null;
+  async function loadTool(){if(tool!==null)return tool;try{const r=await fetch("tool-index.json",{cache:"no-cache"});const j=r.ok?await r.json():null;tool=j?{built:j.built,map:Object.fromEntries(j.repos.map(x=>[x.name,x]))}:false}catch(e){tool=false}return tool}
   const tx=async u=>{try{const r=await fetch(u);return r.ok?await r.text():""}catch(e){return ""}};
   async function buildIdx(){
     if(idx)return idx;
@@ -172,23 +182,27 @@ function initMatcher(data, card){
     st.textContent="解析檔案中…";
     try{await loadJS("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","XLSX");for(const f of fs)await readFile(f);
       if(!sets.length){st.textContent="沒有讀到可用的資料表";return}
-      cur=sets.length-1;const d=await buildIdx();st.textContent="";show(d)}
+      cur=sets.length-1;await loadTool();const d=await buildIdx();st.textContent=tool?"":"（找不到 tool-index.json，僅以欄位名稱比對）";show(d)}
     catch(e){st.textContent="失敗："+e.message}}
   function show(d){
     tabs.innerHTML="";sets.forEach((x,i)=>{const b=document.createElement("button");b.className="chip"+(i===cur?" active":"");b.textContent=x.name;b.onclick=()=>{cur=i;show(d)};tabs.appendChild(b)});
     const x=sets[cur],cols=profileCols(x.cols),tokens=[...new Set(x.file.replace(/\.\w+$/,"").toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>=3&&!/^\d+$/.test(t)))];
     window.__idxInfo=window.__idxInfo||{};
-    const ranked=repos.map(r=>{const info=(window.__idxInfo[r[0]]=window.__idxInfo[r[0]]||{text:d[r[0]]||r[0],head:r.join(" ")});return{r,m:matchText(info,cols,tokens)}}).filter(o=>o.m.score>0).sort((a,b)=>b.m.score-a.m.score).slice(0,12);
+    const ranked=repos.map(r=>{const info=(window.__idxInfo[r[0]]=window.__idxInfo[r[0]]||{text:d[r[0]]||r[0],head:r.join(" ")});const m=matchText(info,cols,tokens),f=fileMatch(tool&&tool.map[r[0]],x.file);m.f=f;m.total=m.score+f.score;return{r,m}}).filter(o=>o.m.total>0).sort((a,b)=>b.m.total-a.m.total).slice(0,12);
     out.innerHTML='<p class="mt-sum">依「'+x.name.replace(/[<>&]/g,"")+'」（'+x.n.toLocaleString()+' 列、'+cols.length+' 個欄位）比對 '+repos.length+' 個專案：</p><button class="chip mt-x" id="mt-clear">清除結果</button>';
     document.getElementById("mt-clear").onclick=()=>{sets=[];out.innerHTML="";tabs.innerHTML="";st.textContent=""};
     if(!ranked.length){out.insertAdjacentHTML("beforeend",'<p class="section-note">沒有專案的內容出現這些欄位名稱。可在各專案 README 補上常用欄名以提高命中率。</p>');return}
-    const top=ranked[0].m.score,grid=document.createElement("div");grid.className="grid";
+    const top=ranked[0].m.total,grid=document.createElement("div");grid.className="grid";
     ranked.forEach(({r,m},i)=>{const el=card(r,true);
-      const meta=el.querySelector(".meta");const bd=document.createElement("span");bd.className="badge";bd.textContent=(i<3?"⭐ ":"")+"相符 "+m.hit.length+"/"+cols.length+" 欄";meta.prepend(bd);
-      const bar=document.createElement("div");bar.className="mt-bar";bar.innerHTML='<i style="width:'+Math.round(m.score/top*100)+'%"></i>';
+      const meta=el.querySelector(".meta");const bd=document.createElement("span");bd.className="badge";bd.textContent=(i<3?"⭐ ":"")+(m.hit.length?"相符 "+m.hit.length+"/"+cols.length+" 欄":"名稱相關");meta.prepend(bd);
+      if(m.f.score){const fb=document.createElement("span");fb.className="badge fb";fb.textContent=m.f.kind==="exact"?"📄 檔名相符":m.f.kind==="similar"?"📄 檔名類似":"📄 內文提及檔名";fb.title="工具預期的檔名："+m.f.stem;meta.prepend(fb)}
+      const bar=document.createElement("div");bar.className="mt-bar";bar.innerHTML='<i style="width:'+Math.round(m.total/top*100)+'%"></i>';
       const hits=document.createElement("div");hits.className="mt-hit";m.hit.slice(0,12).forEach(c=>{const s=document.createElement("span");s.textContent=c;hits.appendChild(s)});
       if(m.hit.length>12){const s=document.createElement("span");s.textContent="+"+(m.hit.length-12);hits.appendChild(s)}
-      el.insertBefore(bar,el.querySelector(".links"));if(m.hit.length)el.insertBefore(hits,el.querySelector(".links"));grid.appendChild(el)});
+      el.insertBefore(bar,el.querySelector(".links"));
+      if(m.f.score){const ev=document.createElement("div");ev.className="mt-hit";const t=document.createElement("span");t.textContent="預期匯入："+m.f.stem+"_*";ev.appendChild(t);
+        (m.f.pages||[]).forEach(p=>{const a=document.createElement("a");a.href="https://"+OWN+".github.io/"+encodeURIComponent(r[0])+"/"+encodeURIComponent(p.f);a.target="_blank";a.rel="noopener";a.textContent="↗ "+(p.t||p.f).slice(0,28);a.style.cssText="font-size:12px;padding:1px 9px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);text-decoration:none";ev.appendChild(a)});
+        el.insertBefore(ev,el.querySelector(".links"))}if(m.hit.length)el.insertBefore(hits,el.querySelector(".links"));grid.appendChild(el)});
     out.appendChild(grid)}
   const drop=document.getElementById("mt-drop"),fin=document.getElementById("mt-file");
   fin.onchange=()=>{importFiles([...fin.files]);fin.value=""};
