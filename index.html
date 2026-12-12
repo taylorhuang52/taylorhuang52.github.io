@@ -69,6 +69,19 @@
   #password-gate button{width:100%;margin-top:12px;padding:13px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer}
   #password-gate .error{color:#f87171;font-size:14px;min-height:22px;margin:10px 0 0}
   body.locked header,body.locked main,body.locked footer{visibility:hidden}
+
+  .matcher{margin-top:18px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px}
+  .matcher h2{margin:0 0 4px}
+  .mt-drop{display:block;border:2px dashed var(--border);border-radius:12px;padding:22px 12px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+  .mt-drop:hover,.mt-drop.on{border-color:var(--accent);color:var(--accent)}
+  #mt-status{margin:10px 0 0;min-height:20px}
+  #mt-tabs{margin-top:8px}
+  .mt-sum{margin:14px 0 10px;color:var(--muted);font-size:14px}
+  .mt-hit{display:flex;flex-wrap:wrap;gap:6px}
+  .mt-hit span{font-size:12px;padding:1px 9px;border-radius:999px;background:var(--chip);border:1px solid var(--border)}
+  .badge{font-size:12.5px;font-weight:700;color:#fff;background:var(--accent2);border-radius:999px;padding:1px 10px}
+  .mt-bar{height:5px;border-radius:9px;background:var(--panel2);overflow:hidden}.mt-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .mt-x{float:right}
 </style>
 </head>
 <body>
@@ -108,6 +121,82 @@
 const OWNER = "taylorhuang52";
 const ENCRYPTED = {"salt":"Tgt/To/9JsmhQ4A67reOew==","iv":"KZfEe9OpRzExGOGQ","iterations":210000,"data":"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"};
 
+
+/* ===== 匯入資料 → 推薦相關工具 ===== */
+const GENERIC=/^(lot( no\.?| num)?|test date|test time|station|part no|run on|run_on|temp.*|input.*|output.*|qty.*)$/i;
+const normK=t=>t.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g,"");
+const cleanH=t=>String(t==null?"":t).replace(/_x000d_/gi," ").replace(/\s+/g," ").trim();
+function profileCols(cols){const seen=new Set(),out=[];cols.forEach(c=>{const b=c.replace(/_\d+$/,"");if(/^#\d+$/.test(b)||/^col\d+$/i.test(b)||seen.has(b))return;seen.add(b);out.push({name:b,key:normK(b),w:GENERIC.test(b)?.3:1})});return out}
+function matchText(info,cols,tokens){
+  if(!info.low){info.low=info.text.toLowerCase();info.cmp=normK(info.text)}
+  let hit=[],mw=0;
+  cols.forEach(c=>{if(c.key.length<2)return;
+    const ok=c.key.length<4?new RegExp("(^|[^a-z0-9])"+c.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-z0-9]|$)").test(info.low):info.cmp.includes(c.key);
+    if(ok){hit.push(c.name);mw+=c.w}});
+  const head=info.head.toLowerCase();let bonus=0;tokens.forEach(t=>{if(head.includes(t))bonus+=1.5});
+  return{hit,score:mw+Math.min(bonus,3)}}
+function initMatcher(data, card){
+  const OWN=OWNER;
+  const repos=[...new Map(data.categories.flatMap(c=>c.repos).map(r=>[r[0],r])).values()];
+  const host=document.getElementById("sections");
+  const box=document.createElement("div");box.className="matcher";
+  box.innerHTML='<h2>📥 匯入資料，找相關工具</h2><p class="section-note">匯入 xlsx / csv / zip，系統會比對欄位名稱與各專案內容，推薦最相關的工具。檔案只在本機瀏覽器處理，不會上傳。</p>'+
+   '<label class="mt-drop" id="mt-drop">拖曳檔案到這裡，或點擊選擇<input id="mt-file" type="file" accept=".xlsx,.xls,.csv,.zip" multiple hidden></label>'+
+   '<div id="mt-status" class="section-note"></div><div id="mt-tabs" class="chips"></div><div id="mt-out"></div>';
+  host.parentNode.insertBefore(box,host);
+  const st=document.getElementById("mt-status"),out=document.getElementById("mt-out"),tabs=document.getElementById("mt-tabs");
+  const loadJS=(u,g)=>new Promise((ok,no)=>{if(window[g])return ok();const x=document.createElement("script");x.src=u;x.onload=ok;x.onerror=()=>no(new Error("無法載入 "+g));document.head.appendChild(x)});
+  let sets=[],cur=0,idx=null;
+  const tx=async u=>{try{const r=await fetch(u);return r.ok?await r.text():""}catch(e){return ""}};
+  async function buildIdx(){
+    if(idx)return idx;
+    try{const c=JSON.parse(localStorage.getItem("ent-idx-v1")||"null");if(c&&Date.now()-c.t<6*3600e3&&c.n===repos.length)return idx=c.d}catch(e){}
+    const d={};let i=0,done=0;
+    await Promise.all(Array.from({length:6},async()=>{while(i<repos.length){
+      const [name,lang,desc]=repos[i++],page="https://"+OWN+".github.io/"+encodeURIComponent(name)+"/",raw="https://raw.githubusercontent.com/"+OWN+"/"+encodeURIComponent(name)+"/";
+      let [html,rd]=await Promise.all([tx(page),tx(raw+"main/README.md")]);if(!rd)rd=await tx(raw+"master/README.md");
+      let js="";for(const m of [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)].slice(0,4)){const u=m[1];if(/^(https?:)?\/\//.test(u))continue;try{js+=" "+(await tx(new URL(u,page).href)).slice(0,150000)}catch(e){}}
+      d[name]=(name+" "+desc+" "+lang+" "+rd+" "+html+" "+js).slice(0,120000);
+      st.textContent="建立專案索引 "+(++done)+"/"+repos.length+"…"}}));
+    try{localStorage.setItem("ent-idx-v1",JSON.stringify({t:Date.now(),n:repos.length,d}))}catch(e){}
+    return idx=d}
+  function parseSheet(ws,name,file){const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});if(a.length<2)return null;
+    let hi=0,best=-1;for(let i=0;i<Math.min(4,a.length);i++){const n=a[i].filter(c=>typeof c==="string"&&c.trim()).length;if(n>best){best=n;hi=i}}
+    const cols=a[hi].map(cleanH).filter(Boolean);return{name:file+" › "+name,file,cols,n:a.length-hi-1}}
+  async function addBuf(buf,name){const wb=XLSX.read(buf,{type:"array"});wb.SheetNames.forEach(s=>{const d=parseSheet(wb.Sheets[s],s,name);if(d)sets.push(d)})}
+  async function readFile(f){
+    if(/\.zip$/i.test(f.name)){await loadJS("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","JSZip");const z=await new JSZip().loadAsync(await f.arrayBuffer());
+      for(const n of Object.keys(z.files))if(/\.(xlsx|xls|csv)$/i.test(n)&&!z.files[n].dir)await addBuf(await z.files[n].async("arraybuffer"),n.split("/").pop())}
+    else await addBuf(await f.arrayBuffer(),f.name)}
+  async function importFiles(fs){
+    st.textContent="解析檔案中…";
+    try{await loadJS("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","XLSX");for(const f of fs)await readFile(f);
+      if(!sets.length){st.textContent="沒有讀到可用的資料表";return}
+      cur=sets.length-1;const d=await buildIdx();st.textContent="";show(d)}
+    catch(e){st.textContent="失敗："+e.message}}
+  function show(d){
+    tabs.innerHTML="";sets.forEach((x,i)=>{const b=document.createElement("button");b.className="chip"+(i===cur?" active":"");b.textContent=x.name;b.onclick=()=>{cur=i;show(d)};tabs.appendChild(b)});
+    const x=sets[cur],cols=profileCols(x.cols),tokens=[...new Set(x.file.replace(/\.\w+$/,"").toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>=3&&!/^\d+$/.test(t)))];
+    window.__idxInfo=window.__idxInfo||{};
+    const ranked=repos.map(r=>{const info=(window.__idxInfo[r[0]]=window.__idxInfo[r[0]]||{text:d[r[0]]||r[0],head:r.join(" ")});return{r,m:matchText(info,cols,tokens)}}).filter(o=>o.m.score>0).sort((a,b)=>b.m.score-a.m.score).slice(0,12);
+    out.innerHTML='<p class="mt-sum">依「'+x.name.replace(/[<>&]/g,"")+'」（'+x.n.toLocaleString()+' 列、'+cols.length+' 個欄位）比對 '+repos.length+' 個專案：</p><button class="chip mt-x" id="mt-clear">清除結果</button>';
+    document.getElementById("mt-clear").onclick=()=>{sets=[];out.innerHTML="";tabs.innerHTML="";st.textContent=""};
+    if(!ranked.length){out.insertAdjacentHTML("beforeend",'<p class="section-note">沒有專案的內容出現這些欄位名稱。可在各專案 README 補上常用欄名以提高命中率。</p>');return}
+    const top=ranked[0].m.score,grid=document.createElement("div");grid.className="grid";
+    ranked.forEach(({r,m},i)=>{const el=card(r,true);
+      const meta=el.querySelector(".meta");const bd=document.createElement("span");bd.className="badge";bd.textContent=(i<3?"⭐ ":"")+"相符 "+m.hit.length+"/"+cols.length+" 欄";meta.prepend(bd);
+      const bar=document.createElement("div");bar.className="mt-bar";bar.innerHTML='<i style="width:'+Math.round(m.score/top*100)+'%"></i>';
+      const hits=document.createElement("div");hits.className="mt-hit";m.hit.slice(0,12).forEach(c=>{const s=document.createElement("span");s.textContent=c;hits.appendChild(s)});
+      if(m.hit.length>12){const s=document.createElement("span");s.textContent="+"+(m.hit.length-12);hits.appendChild(s)}
+      el.insertBefore(bar,el.querySelector(".links"));if(m.hit.length)el.insertBefore(hits,el.querySelector(".links"));grid.appendChild(el)});
+    out.appendChild(grid)}
+  const drop=document.getElementById("mt-drop"),fin=document.getElementById("mt-file");
+  fin.onchange=()=>{importFiles([...fin.files]);fin.value=""};
+  ["dragover","dragenter"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add("on")}));
+  ["dragleave","drop"].forEach(e=>drop.addEventListener(e,()=>drop.classList.remove("on")));
+  drop.addEventListener("drop",ev=>{ev.preventDefault();importFiles([...ev.dataTransfer.files])});
+}
+
 function initEntrance(data){
 const CATEGORIES = data.categories;
 const sectionsEl = document.getElementById("sections");
@@ -117,8 +206,8 @@ let activeCat = "all";
 let total = 0;
 
 const CATALOG = new Set(data.catalog);
-function card([name, lang, desc]){
-  total++;
+function card([name, lang, desc], extra){
+  if(!extra) total++;
   const page = `https://${OWNER}.github.io/${encodeURIComponent(name)}/`;
   const repo = `https://github.com/${OWNER}/${encodeURIComponent(name)}`;
   const el = document.createElement("article");
@@ -187,6 +276,7 @@ function applyFilter(){
 }
 searchEl.addEventListener("input", applyFilter);
 
+initMatcher(data, card);
 }
 (function(){
   const gate = document.getElementById("password-gate");
