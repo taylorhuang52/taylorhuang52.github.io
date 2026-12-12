@@ -1,0 +1,20 @@
+name: Update tool-index
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 18 * * 0'   # 每週一 02:00（台灣時間）
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python build_tool_index.py
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+      - run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add tool-index.json
+          git diff --cached --quiet || (git commit -m "update tool-index" && git push)
