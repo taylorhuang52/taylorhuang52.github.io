@@ -39,6 +39,14 @@ def crawl(n):
         if idx:break
     else:return None
     links=[urllib.parse.unquote(h) for h in re.findall(r'href="([^"#]+\.html)"',idx) if not h.startswith(('http','../','/'))]
+    try:  # 以 API 取得實際檔案清單（比靜態首頁即時）；失敗則沿用首頁連結
+        h={'User-Agent':'tool-index'};tk=os.environ.get('GITHUB_TOKEN')
+        if tk:h['Authorization']='Bearer '+tk
+        api=json.loads(get(f'https://api.github.com/repos/{OWNER}/{q}/contents/',hdr=h) or 'null')
+        if isinstance(api,list):
+            fl=[x['name'] for x in api if x.get('type')=='file' and re.search(r'\.html?$',x['name'],re.I) and x['name'].lower()!='index.html']
+            if fl:links=fl
+    except Exception:pass
     pages={l:get(raw+urllib.parse.quote(l)) for l in dict.fromkeys(links)};pages['index.html']=idx
     tot=collections.Counter();pl=[]
     for f,t in pages.items():
