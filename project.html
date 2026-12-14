@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>專案頁面清單 — taylorhuang52</title>
+<style>
+:root{--bg:#0b1220;--panel:#111a2e;--panel2:#16223c;--text:#e8eefc;--muted:#9fb0d0;--accent:#38bdf8;--accent2:#818cf8;--border:#24365e;--chip:#1b2a4a}
+@media (prefers-color-scheme:light){:root{--bg:#f4f7fc;--panel:#fff;--panel2:#f0f4fb;--text:#14213d;--muted:#5b6b8c;--accent:#0284c7;--accent2:#6366f1;--border:#d8e1f0;--chip:#e8eefb}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+header{padding:34px 24px 14px;max-width:1100px;margin:auto}h1{margin:0;font-size:26px}.sub{color:var(--muted);margin:4px 0 0}
+main{max-width:1100px;margin:auto;padding:0 24px 40px}
+input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;margin:12px 0 8px}
+h2.sec{font-size:15px;color:var(--muted);margin:22px 0 10px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+a.card{display:block;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px;color:var(--text);text-decoration:none;transition:.15s}
+a.card:hover{border-color:var(--accent);transform:translateY(-1px)}a.card h3{margin:0;font-size:14.5px;word-break:break-all}a.card p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;border-radius:999px;padding:0 8px;margin:0 6px 4px 0}.t-tool{background:#0284c7}.t-rep{background:#d97706}.t-dl{background:#64748b}.t-new{background:#16a34a}
+nav{max-width:1100px;margin:auto;padding:0 24px 40px;color:var(--muted)}nav a{color:var(--accent);text-decoration:none;margin-right:14px}
+#st{color:var(--muted);font-size:13px;margin:6px 0}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">專案頁面清單</h1><p class="sub" id="sub"></p></header>
+<main>
+<input id="q" type="search" placeholder="搜尋頁面…" aria-label="搜尋頁面">
+<div id="st"></div><div id="out"></div>
+</main>
+<nav><a href="./">← 回工具入口</a><a id="gh" target="_blank" rel="noopener">GitHub Repository</a></nav>
+<script>
+const OWNER='taylorhuang52',repo=new URLSearchParams(location.search).get('repo')||'';
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sz=n=>n==null?'':n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const base=()=>`https://${OWNER}.github.io/${encodeURIComponent(repo)}/`;
+let items=[];
+function draw(){
+  const q=$('#q').value.trim().toLowerCase(),f=items.filter(x=>x.name.toLowerCase().includes(q));
+  const sec=(title,list)=>list.length?`<h2 class="sec">${title}（${list.length}）</h2><div class="grid">${list.map(x=>`<a class="card" target="_blank" rel="noopener" href="${base()+encodeURIComponent(x.name)}">${x.isNew?'<span class="tag t-new">NEW</span>':''}${x.kind==='dl'?'<span class="tag t-dl">下載</span>':x.kind==='tool'?'<span class="tag t-tool">工具</span>':x.kind==='rep'?'<span class="tag t-rep">報告</span>':''}<h3>${esc(x.name)}</h3><p>${sz(x.size)||(x.title?esc(x.title):'&nbsp;')}</p></a>`).join('')}</div>`:'';
+  $('#out').innerHTML=sec('工具（可匯入檔案）',f.filter(x=>x.kind==='tool'))+sec('報告 / 其他頁面',f.filter(x=>x.kind==='rep'||x.kind==='page'))+sec('下載檔案',f.filter(x=>x.kind==='dl'))||'<p class="sub">沒有符合的項目</p>'}
+async function main(){
+  if(!/^[\w.\-]+$/.test(repo)){$('#ttl').textContent='缺少或不合法的 repo 參數';return}
+  document.title=repo+' — 專案頁面清單';$('#ttl').textContent=repo.replace(/_/g,' ');$('#gh').href=`https://github.com/${OWNER}/${encodeURIComponent(repo)}`;
+  let idx=null;try{const r=await fetch('tool-index.json');if(r.ok){const j=await r.json();idx=j.repos.find(x=>x.name===repo)}}catch(e){}
+  const known=new Map((idx?idx.pages:[]).map(p=>[p.f,p]));
+  let live=null;try{const r=await fetch(`https://api.github.com/repos/${OWNER}/${encodeURIComponent(repo)}/contents/`);if(r.ok)live=(await r.json()).filter(f=>f.type==='file'&&!/^(index\.html|\.|_)/i.test(f.name))}catch(e){}
+  if(live){
+    items=live.map(f=>{const dl=/\.(xlsx?|csv|zip|pdf)$/i.test(f.name),pg=/\.html?$/i.test(f.name),k=known.get(f.name);
+      return{name:f.name,size:f.size,kind:dl?'dl':pg?(k?(k.x?'tool':'rep'):'page'):null,title:k&&k.t,isNew:pg&&!!idx&&!k}}).filter(x=>x.kind);
+    $('#st').textContent='即時讀取自 GitHub（'+items.length+' 個項目）；標示 NEW 的是尚未納入搜尋索引的新檔案'}
+  else if(idx){items=idx.pages.map(p=>({name:p.f,kind:p.x?'tool':'rep',title:p.t}));$('#st').textContent='GitHub API 暫時無法使用，顯示的是索引快照（'+items.length+' 個頁面）'}
+  else{$('#st').textContent='找不到這個專案的資料';}
+  const by=(a,b)=>a.name.localeCompare(b.name,'en',{numeric:true});items.sort(by);draw()}
+$('#q').addEventListener('input',draw);main();
+</script>
+</body>
+</html>

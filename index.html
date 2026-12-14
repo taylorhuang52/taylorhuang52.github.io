@@ -156,7 +156,9 @@ function initMatcher(data, card){
   const st=document.getElementById("mt-status"),out=document.getElementById("mt-out"),tabs=document.getElementById("mt-tabs");
   const loadJS=(u,g)=>new Promise((ok,no)=>{if(window[g])return ok();const x=document.createElement("script");x.src=u;x.onload=ok;x.onerror=()=>no(new Error("無法載入 "+g));document.head.appendChild(x)});
   let sets=[],cur=0,idx=null,tool=null;
+  const fixLink=(el,n)=>{const e=tool&&tool.map[n];if(!e||!(e.np>0))return;const u="project.html?repo="+encodeURIComponent(n);el.querySelector(".open").href=u;const c=el.querySelector(".catalog");if(c&&c.style.display!=="none")c.href=u};
   async function loadTool(){if(tool!==null)return tool;try{const r=await fetch("tool-index.json",{cache:"no-cache"});const j=r.ok?await r.json():null;tool=j?{built:j.built,map:Object.fromEntries(j.repos.map(x=>[x.name,x]))}:false}catch(e){tool=false}return tool}
+  loadTool().then(t=>{if(t)document.querySelectorAll("article.card").forEach(el=>fixLink(el,el.querySelector("h3").textContent))});
   const tx=async u=>{try{const r=await fetch(u);return r.ok?await r.text():""}catch(e){return ""}};
   async function buildIdx(){
     if(idx)return idx;
@@ -194,7 +196,7 @@ function initMatcher(data, card){
     if(!ranked.length){out.insertAdjacentHTML("beforeend",'<p class="section-note">沒有專案的內容出現這些欄位名稱。可在各專案 README 補上常用欄名以提高命中率。</p>');return}
     const top=ranked[0].m.total,grid=document.createElement("div");grid.className="grid";
     ranked.forEach(({r,m},i)=>{const el=card(r,true);
-      const meta=el.querySelector(".meta");const bd=document.createElement("span");bd.className="badge";bd.textContent=(i<3?"⭐ ":"")+(m.hit.length?"相符 "+m.hit.length+"/"+cols.length+" 欄":"名稱相關");meta.prepend(bd);
+      const meta=el.querySelector(".meta");fixLink(el,r[0]);const bd=document.createElement("span");bd.className="badge";bd.textContent=(i<3?"⭐ ":"")+(m.hit.length?"相符 "+m.hit.length+"/"+cols.length+" 欄":"名稱相關");meta.prepend(bd);
       if(m.rep){const rb=document.createElement("span");rb.className="badge";rb.style.background="#d97706";rb.textContent="📊 報告";meta.prepend(rb)}
       if(m.f.score){const fb=document.createElement("span");fb.className="badge fb";fb.textContent=m.f.kind==="exact"?"📄 檔名相符":m.f.kind==="similar"?"📄 檔名類似":"📄 內文提及檔名";fb.title="工具預期的檔名："+m.f.stem;meta.prepend(fb)}
       const bar=document.createElement("div");bar.className="mt-bar";bar.innerHTML='<i style="width:'+Math.round(m.total/top*100)+'%"></i>';
